@@ -17,7 +17,7 @@
             <aside class="auth-scene">
                 <div>
                     <p>Rà soát trước khi gửi hàng</p>
-                    <span>Lưu báo cáo và theo dõi checklist cho hồ sơ thực phẩm xuất khẩu sang Hoa Kỳ.</span>
+                    <span>Lưu báo cáo và theo dõi checklist cho hồ sơ thực phẩm xuất khẩu sang Nhật Bản hoặc Hoa Kỳ.</span>
                 </div>
             </aside>
 
@@ -46,6 +46,13 @@
             <form id="authForm">
                 <!-- REGISTER FIELDS -->
                 <div class="form-grid" id="registerFields" hidden>
+                    <fieldset class="form-group market-field">
+                        <legend>Thị trường xuất khẩu <span class="req">*</span></legend>
+                        <div class="market-choice">
+                            <label class="market-option"><input type="radio" name="regMarket" value="jp" checked><span>Nhật Bản<small>Thông báo SPS (WTO ePing), MHLW, CAA</small></span></label>
+                            <label class="market-option"><input type="radio" name="regMarket" value="us"><span>Hoa Kỳ<small>Hồ sơ FDA và rủi ro nhập khẩu</small></span></label>
+                        </div>
+                    </fieldset>
                     <div class="form-group">
                         <label for="regCompanyName">Tên doanh nghiệp <span class="req">*</span></label>
                         <input type="text" autocomplete="organization" placeholder="VD: Công ty TNHH Thực phẩm Xanh" id="regCompanyName">
@@ -122,7 +129,7 @@
     <div class="terms-body">
       <p class="terms-lead">Trước khi tiếp tục, vui lòng đọc các nguyên tắc chính:</p>
       <ul>
-        <li><b>Công cụ hỗ trợ ra quyết định.</b> PRECHECK cung cấp thông tin sàng lọc sơ bộ và checklist dựa trên dữ liệu công khai của FDA và EU.</li>
+        <li><b>Công cụ hỗ trợ ra quyết định.</b> PRECHECK cung cấp thông tin sàng lọc sơ bộ và checklist dựa trên dữ liệu công khai về thông báo SPS của Nhật Bản (WTO ePing) và các văn bản của MHLW, CAA.</li>
         <li><b>Không thay thế chuyên môn.</b> Kết quả không thay thế kiểm nghiệm độc lập (ISO/IEC 17025), tư vấn pháp lý, hay quyết định thông quan của nước nhập khẩu.</li>
         <li><b>Giới hạn ngành hàng.</b> Chưa hỗ trợ thịt, gia cầm và trứng chế biến thuộc USDA-FSIS.</li>
         <li><b>Không bảo đảm thông quan.</b> Mức rủi ro thấp không có nghĩa lô hàng chắc chắn được thông quan.</li>

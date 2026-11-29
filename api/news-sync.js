@@ -3,7 +3,7 @@
 // NEWS_FEEDS: các cặp "Tên nguồn|URL RSS", ngăn cách bằng dấu phẩy.
 export const config = { runtime: 'edge' };
 
-const KEYWORDS = ['xuất khẩu', 'nhập khẩu', 'fda', 'rasff', 'thực phẩm', 'hạt điều', 'thủy sản', 'thuỷ sản', 'hoa kỳ', 'châu âu', 'an toàn thực phẩm', 'export', 'import', 'food safety'];
+const KEYWORDS = ['nhật bản', 'japan', 'xuất khẩu', 'nhập khẩu', 'cà phê', 'coffee', 'sps', 'mhlw', 'caa', 'mrl', 'dư lượng', 'thực phẩm', 'food safety', 'export', 'import'];
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });

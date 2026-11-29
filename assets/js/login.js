@@ -5,7 +5,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const authMainTitle = $('authMainTitle'), authSubTitle = $('authSubTitle'), authMessage = $('authMessage'), authForm = $('authForm');
     const demoButton = $('googleBtn');
     const next = new URLSearchParams(location.search).get('next');
-    const destination = ['check-new', 'my-reports'].includes(next) ? 'dashboard.html#' + next : 'dashboard.html';
+    // Hash của từng bảng điều khiển theo thị trường (next từ trang chủ hoặc menu)
+    const HASH = { jp: { check: 'check', reports: 'reports', 'check-new': 'check', 'my-reports': 'reports' },
+        us: { check: 'check-new', reports: 'my-reports', 'check-new': 'check-new', 'my-reports': 'my-reports' } };
     let currentMode = 'login';
     const USERS_KEY = 'precheck_users', SESSION_KEY = 'precheck_current_user';
 
@@ -19,16 +21,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const raw = localStorage.getItem(USERS_KEY);
         if (!raw) {
             const users = [{ companyName: 'Công ty TNHH Thủy Sản Minh Phú Demo', taxCode: '0301234567', email: 'demo@precheck.vn',
-                passwordHash: await hashPw('demo@precheck.vn', '123456'), smeType: 'Vừa (50 - 200 nhân sự)', industry: 'Thủy sản đông lạnh' }];
+                passwordHash: await hashPw('demo@precheck.vn', '123456'), smeType: 'Vừa (50 - 200 nhân sự)', industry: 'Thủy sản đông lạnh', market: 'jp' }];
             localStorage.setItem(USERS_KEY, JSON.stringify(users));
             return users;
         }
         try { return JSON.parse(raw) || []; } catch (e) { return []; }
     }
-    const publicUser = u => ({ companyName: u.companyName, taxCode: u.taxCode, email: u.email, smeType: u.smeType, industry: u.industry });
+    const publicUser = u => ({ companyName: u.companyName, taxCode: u.taxCode, email: u.email, smeType: u.smeType, industry: u.industry, market: u.market === 'us' ? 'us' : 'jp' });
     const showMessage = (text, type) => { authMessage.textContent = text; authMessage.className = 'auth-message ' + type; authMessage.hidden = false; };
     const hideMessage = () => { authMessage.hidden = true; };
-    const go = () => { window.location.replace(destination); };
+    const go = market => {
+        const m = market === 'us' ? 'us' : 'jp', hash = HASH[m][next];
+        window.location.replace((m === 'us' ? 'us-dashboard.html' : 'dashboard.html') + (hash ? '#' + hash : ''));
+    };
 
     function showMode(mode) {
         currentMode = mode;
@@ -82,16 +87,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const companyName = $('regCompanyName').value.trim(), taxCode = $('regTaxCode').value.trim();
                 const email = $('regEmail').value.trim().toLowerCase(), password = $('regPassword').value;
                 const smeType = $('regSmeType').value, industry = $('regIndustry').value;
+                const market = document.querySelector('input[name="regMarket"]:checked')?.value === 'us' ? 'us' : 'jp';
                 if (!companyName || !taxCode || !email || !password || !smeType || !industry) return showMessage('Vui lòng điền đầy đủ tất cả thông tin doanh nghiệp!', 'error');
                 if (password.length < 6) return showMessage('Mật khẩu phải có ít nhất 6 ký tự!', 'error');
                 if (!$('termsCheck').checked) return showMessage('Bạn cần tích chọn đồng ý điều khoản để tiếp tục.', 'error');
                 if (users.find(u => u.email === email || u.taxCode === taxCode)) return showMessage('Email hoặc Mã số thuế này đã được đăng ký! Vui lòng chuyển sang tab Đăng nhập.', 'error');
-                const newUser = { companyName, taxCode, email, passwordHash: await hashPw(email, password), smeType, industry };
+                const newUser = { companyName, taxCode, email, passwordHash: await hashPw(email, password), smeType, industry, market };
                 users.push(newUser);
                 localStorage.setItem(USERS_KEY, JSON.stringify(users));
                 await recordConsent(newUser.email, 'register');
                 localStorage.setItem(SESSION_KEY, JSON.stringify(publicUser(newUser)));
-                go();
+                go(newUser.market);
             } else {
                 const id = $('loginIdentifier').value.trim().toLowerCase(), password = $('loginPassword').value;
                 if (!id || !password) return showMessage('Vui lòng nhập Email/Mã số thuế và Mật khẩu!', 'error');
@@ -106,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (!ok) return showMessage('Thông tin đăng nhập hoặc mật khẩu không chính xác!', 'error');
                 localStorage.setItem(SESSION_KEY, JSON.stringify(publicUser(u)));
-                go();
+                go(publicUser(u).market);
             }
         } catch (err) {
             showMessage(err.message === 'nocrypto' ? 'Trình duyệt cần chạy trang qua https hoặc localhost để đăng nhập.' : 'Có lỗi xảy ra, vui lòng thử lại.', 'error');
@@ -118,8 +124,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     demoButton.addEventListener('click', () => {
         try {
-            localStorage.setItem(SESSION_KEY, JSON.stringify({ companyName: 'Doanh nghiệp Yuushousha (tài khoản demo)', taxCode: '0309998887', email: 'demo-offline@precheck.local', smeType: 'Nhỏ (10 - 50 nhân sự)', industry: 'Nông sản & Trái cây sấy' }));
-            go();
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ companyName: 'Doanh nghiệp Yuushousha (tài khoản demo)', taxCode: '0309998887', email: 'demo-offline@precheck.local', market: 'jp', smeType: 'Nhỏ (10 - 50 nhân sự)', industry: 'Nông sản & Trái cây sấy' }));
+            go('jp');
         } catch {
             showMessage('Trình duyệt không lưu được phiên demo. Kiểm tra quyền lưu trữ và thử lại.', 'error');
         }
